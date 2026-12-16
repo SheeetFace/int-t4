@@ -1,11 +1,14 @@
-import { Button, Group } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { Header } from './components/Header';
+import { SettingsDialog } from './features/settings/SettingsDialog';
 
 export default function App() {
+  const [settingsOpened, { open: openSettings, close: closeSettings }] = useDisclosure(false);
+
   return (
-    <Group justify="center" mt="xl">
-      <Button>
-        123
-      </Button>
-    </Group>
+    <>
+      <Header onOpenSettings={openSettings} />
+      <SettingsDialog opened={settingsOpened} onClose={closeSettings} />
+    </>
   );
 }
