@@ -1,7 +1,7 @@
 import { Button, Group, Modal, Stack } from '@mantine/core';
 import { MoveCountStepper } from '../game/components/MoveCountStepper/MoveCountStepper';
 import { MovesDraftList } from '../game/components/MovesDraftList/MovesDraftList';
-import { useMovesDraft } from './useMovesDraft';
+import { useMovesDraft } from '../game/hooks/useMovesDraft';
 
 type SettingsDialogProps = {
   opened: boolean;
@@ -9,7 +9,12 @@ type SettingsDialogProps = {
 };
 
 export function SettingsDialog({ opened, onClose }: SettingsDialogProps) {
-  const { draft, addMoves, removeMoves, reset } = useMovesDraft();
+  const { draft, addMoves, removeMoves, reset, apply } = useMovesDraft(opened);
+
+  function handleApply() {
+    apply();
+    onClose();
+  }
 
   return (
     <Modal
@@ -27,8 +32,11 @@ export function SettingsDialog({ opened, onClose }: SettingsDialogProps) {
           <Button variant="default" onClick={reset}>
             Reset
           </Button>
-          <Button variant="gradient" gradient={{ from: 'violet', to: 'cyan' }} onClick={onClose}>
+          <Button variant="default" onClick={onClose}>
             Close
+          </Button>
+          <Button variant="gradient" gradient={{ from: 'violet', to: 'cyan' }} onClick={handleApply}>
+            Apply
           </Button>
         </Group>
       </Stack>

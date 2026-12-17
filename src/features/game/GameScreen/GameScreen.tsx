@@ -5,7 +5,7 @@ import { useRound } from '../hooks/useRound';
 import styles from './GameScreen.module.css';
 
 export function GameScreen() {
-  const { playerMove, computerMove, result, pick, reset } = useRound();
+  const { moves, playerMove, computerMove, result, pick, reset } = useRound();
 
   const isRoundComplete = Boolean(result && playerMove && computerMove);
 
@@ -19,7 +19,7 @@ export function GameScreen() {
           onReplay={reset}
         />
       ) : (
-        <MovePicker onPick={pick} />
+        <MovePicker moves={moves} onPick={pick} />
       )}
     </Stack>
   );

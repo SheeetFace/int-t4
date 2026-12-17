@@ -1,8 +1,11 @@
-import { useState } from 'react';
-import { findMove, getResult, pickComputerMove } from '../logic';
+import { useState, useEffect } from 'react';
+import { findMove, pickComputerMove } from '../logic';
+import { getRoundResult } from '../../../core/rules';
+import { useMoves } from '../../../state/MovesContext';
 import type { Move, MoveId, RoundResult } from '../types';
 
 type Round = {
+  moves: Move[];
   playerMove: Move | undefined;
   computerMove: Move | undefined;
   result: RoundResult | null;
@@ -11,23 +14,32 @@ type Round = {
 };
 
 export function useRound(): Round {
+  const { moves } = useMoves();
   const [playerId, setPlayerId] = useState<MoveId | null>(null);
   const [computerId, setComputerId] = useState<MoveId | null>(null);
 
-  const playerMove = findMove(playerId);
-  const computerMove = findMove(computerId);
-  const result = playerId && computerId ? getResult(playerId, computerId) : null;
+  const playerMove = findMove(moves, playerId);
+  const computerMove = findMove(moves, computerId);
+  const result = playerMove && computerMove ? getRoundResult(moves, playerMove.id, computerMove.id) : null;
+
+  useEffect(() => {
+    setPlayerId(null);
+    if (moves.length > 0) {
+      setComputerId(pickComputerMove(moves).id);
+    }
+  }, [moves]);
 
   function pick(id: MoveId) {
-    if (result) return;
+    if (result || !computerId) return;
     setPlayerId(id);
-    setComputerId(pickComputerMove().id);
   }
 
   function reset() {
     setPlayerId(null);
-    setComputerId(null);
+    if (moves.length > 0) {
+      setComputerId(pickComputerMove(moves).id);
+    }
   }
 
-  return { playerMove, computerMove, result, pick, reset };
+  return { moves, playerMove, computerMove, result, pick, reset };
 }
