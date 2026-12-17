@@ -1,26 +1,37 @@
-import { Badge, Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
+import { ScrollArea, Stack} from '@mantine/core';
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { SortableMoveItem } from '../SortableMoveItem/SortableMoveItem';
 import type { Move } from '../../types';
+import type { DragEndEvent } from '@dnd-kit/core';
 
-export function MovesDraftList({ moves }: { moves: Move[] }) {
+type MovesDraftListProps = {
+  moves: Move[];
+  onReorder: (activeId: string, overId: string) => void;
+}
+
+export function MovesDraftList({ moves, onReorder }: MovesDraftListProps) {
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (over && active.id !== over.id) onReorder(String(active.id), String(over.id));
+  }
+
   return (
-    <ScrollArea.Autosize mah={300}>
-      <Stack gap="xs">
-        {moves.map((move, index) => (
-          <Paper key={move.id} withBorder radius="md" p="xs">
-            <Group gap="xs" wrap="nowrap">
-              <Badge variant="default" miw={28} px="xs" style={{ flexShrink: 0 }}>
-                {index + 1}
-              </Badge>
-              <Text span size="lg">
-                {move.emoji}
-              </Text>
-              <Text size="sm" fw={500} truncate>
-                {move.title}
-              </Text>
-            </Group>
-          </Paper>
-        ))}
-      </Stack>
-    </ScrollArea.Autosize>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={moves.map((m) => m.id)} strategy={verticalListSortingStrategy}>
+        <ScrollArea.Autosize mah={300}>
+          <Stack gap="xs">
+            {moves.map((move, index) => (
+              <SortableMoveItem key={move.id} move={move} index={index} />
+            ))}
+          </Stack>
+        </ScrollArea.Autosize>
+      </SortableContext>
+    </DndContext>
   );
 }

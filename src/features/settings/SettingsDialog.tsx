@@ -9,7 +9,7 @@ type SettingsDialogProps = {
 };
 
 export function SettingsDialog({ opened, onClose }: SettingsDialogProps) {
-  const { draft, addMoves, removeMoves, reset, apply } = useMovesDraft(opened);
+  const { draft, addMoves, removeMoves, reset, apply, reorder } = useMovesDraft(opened);
 
   function handleApply() {
     apply();
@@ -27,7 +27,7 @@ export function SettingsDialog({ opened, onClose }: SettingsDialogProps) {
     >
       <Stack gap="lg">
         <MoveCountStepper count={draft.length} onAdd={addMoves} onRemove={removeMoves} />
-        <MovesDraftList moves={draft} />
+        <MovesDraftList moves={draft} onReorder={reorder} />
         <Group justify="flex-end">
           <Button variant="default" onClick={reset}>
             Reset

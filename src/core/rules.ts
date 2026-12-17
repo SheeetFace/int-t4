@@ -9,3 +9,8 @@ export function getRoundResult(moves: Move[], playerId: string, computerId: stri
   if (res === 0) return 'draw';
   return res <= (n - 1) / 2 ? 'win' : 'lose';
 }
+
+export function getBeatenMoves(moves: Move[], id: string): Move[] {
+  const i = moves.findIndex((m) => m.id === id);
+  return i < 0 ? [] : moves.concat(moves).slice(i + 1, i + (moves.length + 1) / 2);
+}

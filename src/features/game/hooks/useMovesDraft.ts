@@ -4,6 +4,7 @@ import { pickMoveEmoji } from '../../../core/emoji';
 import { generateMoveTitle } from '../../../core/names';
 import { DEFAULT_MOVES } from '../constants';
 import { useMoves } from '../../../state/MovesContext';
+import { arrayMove } from '@dnd-kit/sortable';
 import type { Move } from '../types';
 
 const INITIAL: Move[] = DEFAULT_MOVES.map((m) => ({ ...m }));
@@ -34,13 +35,22 @@ export function useMovesDraft(opened: boolean) {
     setDraft((prev) => (prev.length <= MIN_MOVES ? prev : prev.slice(0, prev.length - COUNT_STEP)));
   }
 
+  function reorder(activeId: string, overId: string) {
+    setDraft((prev) => {
+      const from = prev.findIndex((m) => m.id === activeId);
+      const to = prev.findIndex((m) => m.id === overId);
+      // if (from === -1 || to === -1 || from === to) return prev;
+      return arrayMove(prev, from, to);
+    });
+  }
+
   function reset() {
     setDraft(INITIAL);
   }
 
-    function apply() {
+  function apply() {
     applyMoves(draft);
   }
 
-  return { draft, addMoves, removeMoves, reset, apply};
+  return { draft, addMoves, removeMoves, reset, reorder, apply};
 }
