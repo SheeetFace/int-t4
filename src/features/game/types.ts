@@ -1,4 +1,4 @@
-export type MoveId = 'rock' | 'paper' | 'scissors';
+export type MoveId = string;
 
 export type Move = {
   id: MoveId;
