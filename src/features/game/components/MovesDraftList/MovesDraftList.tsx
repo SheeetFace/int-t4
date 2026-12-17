@@ -7,10 +7,11 @@ import type { DragEndEvent } from '@dnd-kit/core';
 
 type MovesDraftListProps = {
   moves: Move[];
+  onRename: (id: string, title: string) => void;
   onReorder: (activeId: string, overId: string) => void;
 }
 
-export function MovesDraftList({ moves, onReorder }: MovesDraftListProps) {
+export function MovesDraftList({ moves, onRename, onReorder }: MovesDraftListProps) {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -27,7 +28,7 @@ export function MovesDraftList({ moves, onReorder }: MovesDraftListProps) {
         <ScrollArea.Autosize mah={300}>
           <Stack gap="xs">
             {moves.map((move, index) => (
-              <SortableMoveItem key={move.id} move={move} index={index} />
+              <SortableMoveItem key={move.id} move={move} index={index} onRename={onRename} />
             ))}
           </Stack>
         </ScrollArea.Autosize>

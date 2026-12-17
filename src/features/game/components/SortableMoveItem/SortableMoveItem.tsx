@@ -1,4 +1,4 @@
-import { ActionIcon, Badge, Group, Paper, Text } from '@mantine/core';
+import { ActionIcon, Badge, Group, Paper, Text, TextInput } from '@mantine/core';
 import { IconGripVertical } from '@tabler/icons-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -7,9 +7,10 @@ import type { Move } from '../../types';
 type SortableMoveItemProps = {
   move: Move;
   index: number;
+  onRename: (id: string, title: string) => void;
 };
 
-export function SortableMoveItem({ move, index }: SortableMoveItemProps) {
+export function SortableMoveItem({ move, index, onRename }: SortableMoveItemProps) {
   const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: move.id });
 
   return (
@@ -40,9 +41,13 @@ export function SortableMoveItem({ move, index }: SortableMoveItemProps) {
         <Text span size="lg">
           {move.emoji}
         </Text>
-        <Text size="sm" fw={500} truncate>
-          {move.title}
-        </Text>
+         <TextInput
+           flex={1}
+           size="sm"
+           value={move.title}
+           maxLength={24}
+           onChange={(e) => onRename(move.id, e.currentTarget.value)}
+         />
       </Group>
     </Paper>
   );

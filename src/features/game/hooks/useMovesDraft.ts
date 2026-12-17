@@ -17,6 +17,9 @@ export function useMovesDraft(opened: boolean) {
     if (opened) setDraft(moves);
   }, [opened, moves]);
 
+  const titles = draft.map((m) => m.title.trim().toLowerCase());
+  const isValid = titles.every((t) => t.length > 0) && new Set(titles).size === titles.length;
+
   function addMoves() {
     setDraft((prev) => {
       const next = [...prev];
@@ -39,9 +42,13 @@ export function useMovesDraft(opened: boolean) {
     setDraft((prev) => {
       const from = prev.findIndex((m) => m.id === activeId);
       const to = prev.findIndex((m) => m.id === overId);
-      // if (from === -1 || to === -1 || from === to) return prev;
+      if (from === -1 || to === -1 || from === to) return prev;
       return arrayMove(prev, from, to);
     });
+  }
+
+  function rename(id: string, title: string) {
+    setDraft((prev) => prev.map((m) => (m.id === id ? { ...m, title } : m)));
   }
 
   function reset() {
@@ -49,8 +56,9 @@ export function useMovesDraft(opened: boolean) {
   }
 
   function apply() {
-    applyMoves(draft);
+    if (!isValid) return;
+    applyMoves(draft.map((m) => ({ ...m, title: m.title.trim() })));
   }
 
-  return { draft, addMoves, removeMoves, reset, reorder, apply};
+  return { draft, addMoves, removeMoves, reset, reorder, apply, rename, isValid};
 }
