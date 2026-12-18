@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Group, Stack, Title, Box, Text } from '@mantine/core';
+import { Group, Stack, Title, Box } from '@mantine/core';
 import { MoveCard } from '../MoveCard/MoveCard';
 import { getBeatenMoves } from '../../../../core/rules';
+import { IconSwords } from '@tabler/icons-react';
+import styles from './MovePicker.module.css'
 import type { MoveId, Move } from '../../types';
 
 type MovePickerProps = {
@@ -30,13 +32,16 @@ export function MovePicker({ moves, onPick }: MovePickerProps) {
               key={move.id}
               onMouseEnter={() => setHover(move.id)}
               onMouseLeave={() => setHover(null)}
-              style={{
-                borderRadius: 16,
-                boxShadow: isBeaten ? '0 0 0 1px var(--mantine-color-green-5)' : undefined,
-                transition: 'opacity 150ms ease, box-shadow 150ms ease',
-              }}
             >
               <MoveCard move={move} delay={i * 70} onClick={() => onPick(move.id)} />
+              <Box className={styles.beatenSlot}>
+                <IconSwords
+                  size={18}
+                  stroke={2}
+                  className={styles.beatenIcon}
+                  data-beaten={isBeaten}
+                />
+              </Box>
             </Box>
           );
         })}
